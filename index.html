@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOA – HR Internship Officer Portal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #002b5c; --navy-light: #003d82; --blue: #0057b8; --blue-light: #e8f0fb;
+    --green: #16a34a; --green-bg: #dcfce7; --red: #dc2626; --red-bg: #fee2e2;
+    --amber: #d97706; --amber-bg: #fef3c7; --grey: #6b7280; --grey-light: #f1f5f9;
+    --border: #e2e8f0; --text: #1e293b; --text-muted: #64748b; --white: #ffffff;
+    --shadow: 0 1px 3px rgba(0,0,0,.08); --shadow-md: 0 4px 12px rgba(0,0,0,.10);
+    --radius: 8px; --sidebar-w: 240px;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; color: var(--text); background: #f0f4f9; display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  #sidebar { width: var(--sidebar-w); min-height: 100vh; background: var(--navy); display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; }
+  .sb-logo { padding: 20px 18px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .sb-logo .logo-tag { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: rgba(255,255,255,.5); text-transform: uppercase; }
+  .sb-logo .logo-name { font-size: 18px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .sb-logo .logo-sub { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 1px; }
+  .sb-role { margin: 12px 14px; background: rgba(255,255,255,.08); border-radius: 6px; padding: 8px 10px; }
+  .sb-role .role-label { font-size: 10px; color: rgba(255,255,255,.45); letter-spacing: 1px; text-transform: uppercase; }
+  .sb-role .role-name { font-size: 13px; color: #fff; font-weight: 600; margin-top: 1px; }
+  .sb-role .role-dept { font-size: 11px; color: rgba(255,255,255,.5); }
+  .sb-nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+  .sb-section { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,.35); padding: 14px 18px 4px; }
+  .sb-item { display: flex; align-items: center; gap: 10px; padding: 9px 18px; cursor: pointer; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 500; transition: all .15s; border-left: 3px solid transparent; }
+  .sb-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .sb-item.active { background: rgba(255,255,255,.1); color: #fff; border-left-color: #5b9fff; }
+  .sb-item .icon { width: 18px; text-align: center; font-size: 15px; }
+  .sb-badge { margin-left: auto; background: #e74c3c; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+  .sb-footer { padding: 12px 18px; border-top: 1px solid rgba(255,255,255,.1); }
+  .sb-footer span { font-size: 12px; color: rgba(255,255,255,.4); }
+
+  /* ── Main ── */
+  #main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; height: 56px; gap: 12px; position: sticky; top: 0; z-index: 50; }
+  .topbar-breadcrumb { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+  .topbar-breadcrumb b { color: var(--text); font-weight: 600; }
+
+  /* ── Global Search ── */
+  .global-search-wrap { position: relative; flex: 1; max-width: 400px; margin-left: auto; }
+  .global-search-wrap input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; background: var(--grey-light); transition: all .2s; }
+  .global-search-wrap input:focus { outline: none; background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,87,184,.08); }
+  .global-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); pointer-events: none; }
+  .search-dropdown { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-md); max-height: 340px; overflow-y: auto; z-index: 200; display: none; }
+  .search-dropdown.open { display: block; }
+  .search-result-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .search-result-item:last-child { border-bottom: none; }
+  .search-result-item:hover { background: var(--blue-light); }
+  .sri-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .sri-info { flex: 1; }
+  .sri-name { font-size: 13px; font-weight: 600; }
+  .sri-meta { font-size: 11px; color: var(--text-muted); }
+  .search-no-result { padding: 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+  /* ── Content ── */
+  .content { padding: 24px 28px; flex: 1; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { margin-bottom: 20px; }
+  .page-header h1 { font-size: 20px; font-weight: 700; }
+  .page-header p { color: var(--text-muted); font-size: 13px; margin-top: 3px; }
+  .page-header-row { display: flex; align-items: flex-start; justify-content: space-between; }
+
+  /* ── Stats ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px 20px; box-shadow: var(--shadow); }
+  .stat-card .label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; margin: 6px 0 2px; }
+  .stat-card .sub { font-size: 12px; color: var(--text-muted); }
+  .stat-card.accent { border-top: 3px solid var(--blue); }
+  .stat-card.green { border-top: 3px solid var(--green); }
+  .stat-card.amber { border-top: 3px solid var(--amber); }
+  .stat-card.red { border-top: 3px solid var(--red); }
+
+  /* ── Cards ── */
+  .card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .card-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-header h2 { font-size: 15px; font-weight: 600; }
+  .card-body { padding: 20px; }
+
+  /* ── Buttons ── */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-secondary { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--grey-light); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-ghost { background: transparent; color: var(--blue); border: 1px solid var(--blue); }
+  .btn-ghost:hover { background: var(--blue-light); }
+
+  /* ── Filter bar ── */
+  .filter-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 14px 16px; background: var(--grey-light); border-radius: var(--radius); margin-bottom: 16px; border: 1px solid var(--border); }
+  .filter-bar label { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .filter-bar select, .filter-bar input[type=text] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; min-width: 160px; }
+  .filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: var(--blue); }
+  .filter-count { margin-left: auto; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .filter-reset { font-size: 12px; color: var(--blue); cursor: pointer; text-decoration: underline; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; max-height: 600px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--grey-light); padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfd; }
+
+  /* ── Badges ── */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-grey { background: #f1f5f9; color: var(--grey); }
+  .badge-navy { background: #dbeafe; color: var(--navy); }
+  .override-tag { background: #fef9c3; color: #854d0e; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 600; margin-left: 4px; }
+
+  /* ── Forms ── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-row-1 { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--text); }
+  .form-group input, .form-group select, .form-group textarea { padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: var(--white); font-family: inherit; transition: border .15s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,87,184,.1); }
+  .form-section { margin-bottom: 24px; }
+  .form-section-title { font-size: 13px; font-weight: 700; color: var(--navy); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; }
+
+  /* ── Wizard ── */
+  .wizard-steps { display: flex; align-items: center; margin-bottom: 28px; }
+  .wizard-step { display: flex; align-items: center; gap: 8px; flex: 1; }
+  .wizard-step:last-child { flex: 0; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; border: 2px solid var(--border); background: var(--white); color: var(--text-muted); }
+  .step-num.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .step-num.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .step-label { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .step-label.active { color: var(--blue); }
+  .step-label.done { color: var(--green); }
+  .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; }
+  .step-line.done { background: var(--green); }
+
+  /* ── Criteria ── */
+  .criteria-block { background: var(--grey-light); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+  .criteria-block h4 { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .slot-item { background: var(--grey-light); border-radius: 6px; padding: 10px; }
+  .slot-item label { font-size: 11px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 5px; }
+  .slot-item input { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; font-weight: 700; text-align: center; }
+
+  /* ── Match cards ── */
+  .match-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; background: var(--white); margin-bottom: 10px; }
+  .match-card.top { border-left: 4px solid var(--green); }
+  .match-card.mid { border-left: 4px solid var(--amber); }
+  .match-card.low { border-left: 4px solid var(--border); }
+  .match-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .match-title { font-size: 13px; font-weight: 700; }
+  .match-score { font-size: 22px; font-weight: 800; }
+  .match-score.high { color: var(--green); }
+  .match-score.med { color: var(--amber); }
+  .match-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .no-match-box { background: var(--red-bg); border: 1px dashed var(--red); border-radius: var(--radius); padding: 20px; text-align: center; color: var(--red); }
+  .no-match-box h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .progress-bar-wrap { background: var(--border); border-radius: 4px; height: 6px; margin-top: 3px; }
+  .progress-bar { height: 100%; border-radius: 4px; }
+
+  /* ── Screening ── */
+  .override-form { display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px; margin-top: 8px; }
+  .override-form.open { display: block; }
+  .override-form textarea { width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-family: inherit; resize: vertical; min-height: 60px; }
+
+  /* ── Project cards ── */
+  .project-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: var(--white); margin-bottom: 12px; }
+  .project-card:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
+  .project-card .pc-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .project-card .pc-title { font-size: 14px; font-weight: 700; }
+  .project-card .pc-mentor { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .project-card .pc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ── Panel ── */
+  .panel-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+  .info-list { display: flex; flex-direction: column; }
+  .info-row { display: flex; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { width: 140px; font-size: 12px; font-weight: 600; color: var(--text-muted); flex-shrink: 0; }
+  .info-value { font-size: 13px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+  .tab { padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* ── Alerts ── */
+  .alert { border-radius: 6px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px; }
+  .alert-amber { background: var(--amber-bg); border: 1px solid #fcd34d; color: #92400e; }
+  .alert-blue { background: var(--blue-light); border: 1px solid #93c5fd; color: #1e3a8a; }
+  .alert-green { background: var(--green-bg); border: 1px solid #86efac; color: #14532d; }
+
+  /* ── Misc ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .text-muted { color: var(--text-muted); }
+  .text-sm { font-size: 12px; }
+  .fw-bold { font-weight: 700; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .flex { display: flex; }
+  .flex-center { display: flex; align-items: center; }
+  .gap-8 { gap: 8px; }
+  .hidden { display: none; }
+  .pagination { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  .page-btn { padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; cursor: pointer; background: #fff; }
+  .page-btn:hover { background: var(--grey-light); }
+  .page-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .page-info { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+  /* ── Form builder ── */
+  #builder-fields-list input[type=text]:focus, #builder-fields-list textarea:focus { outline: none; border-color: var(--blue); }
+  #builder-preview-body input, #builder-preview-body select, #builder-preview-body textarea { pointer-events: none; }
+  .fw-bold { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="logo-tag">DSTA</div>
+    <div class="logo-name">TOA Portal</div>
+    <div class="logo-sub">Talent Outreach & Acquisition</div>
+  </div>
+  <div class="sb-role">
+    <div class="role-label">Signed in as</div>
+    <div class="role-name">Mdm Tan Wei Ling</div>
+    <div class="role-dept">HR IO · Talent Management</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <div class="sb-item active" onclick="nav('dashboard')"><span class="icon">⬛</span> Dashboard</div>
+    <div class="sb-section">Internship Management</div>
+    <div class="sb-item" onclick="nav('projects')"><span class="icon">📁</span> Project Repository</div>
+    <div class="sb-item" onclick="nav('campaigns')"><span class="icon">📣</span> Campaigns <span class="sb-badge" id="sb-camp-count">13</span></div>
+    <div class="sb-item" onclick="nav('applicants')"><span class="icon">👥</span> Applicants <span class="sb-badge" id="sb-app-count">—</span></div>
+    <div class="sb-item" onclick="nav('forms')"><span class="icon">📝</span> Forms</div>
+    <div class="sb-section">Reviews</div>
+    <div class="sb-item" onclick="nav('screening')"><span class="icon">🔍</span> Screening Review <span class="sb-badge">8</span></div>
+    <div class="sb-item" onclick="nav('matching')"><span class="icon">🔗</span> Project Matching <span class="sb-badge">5</span></div>
+  </div>
+  <div class="sb-footer"><span>TOA v1.0 · FY2023–2025</span></div>
+</nav>
+
+<!-- ═══════ MAIN ═══════ -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb" id="breadcrumb">Dashboard</div>
+
+    <!-- Global Applicant Search -->
+    <div class="global-search-wrap">
+      <span class="global-search-icon">🔍</span>
+      <input type="text" id="global-search" placeholder="Search applicants by name, NRIC or email…" autocomplete="off"
+        oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)" onblur="setTimeout(()=>closeSearch(),200)">
+      <div class="search-dropdown" id="search-dropdown"></div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="avatar">TW</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h1>Dashboard</h1></div>
+      <div class="stat-grid">
+        <div class="stat-card accent"><div class="label">Total Campaigns</div><div class="value">13</div><div class="sub">3 active · 10 closed</div></div>
+        <div class="stat-card"><div class="label">Total Applicants</div><div class="value" id="dash-total">—</div><div class="sub">Across all campaigns & years</div></div>
+        <div class="stat-card amber"><div class="label">Pending Screening</div><div class="value">8</div><div class="sub">Awaiting IO decision</div></div>
+        <div class="stat-card green"><div class="label">Pending Matching</div><div class="value">5</div><div class="sub">System suggestions ready</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><h2>Active Campaigns (FY2025)</h2><button class="btn btn-secondary btn-sm" onclick="nav('campaigns')">All Campaigns →</button></div>
+          <div class="card-body" style="padding:0">
+            <table><thead><tr><th>Campaign</th><th>Applicants</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="fw-bold">JC Internship (June 2025)</td><td>48</td><td><span class="badge badge-green">Open</span></td></tr>
+              <tr><td class="fw-bold">Poly & University Internship 2025</td><td>71</td><td><span class="badge badge-green">Open</span></td></tr>
+              <tr><td class="fw-bold">YDSP Summer 2025</td><td>23</td><td><span class="badge badge-amber">In Review</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Action Required</h2></div>
+          <div class="card-body" style="padding:0">
+            <table><thead><tr><th>Task</th><th>Count</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Screening results to review</td><td><span class="badge badge-amber">8</span></td><td><button class="btn btn-ghost btn-sm" onclick="nav('screening')">Review</button></td></tr>
+              <tr><td>Project matching to confirm</td><td><span class="badge badge-amber">5</span></td><td><button class="btn btn-ghost btn-sm" onclick="nav('matching')">Review</button></td></tr>
+              <tr><td>Project requests pending</td><td><span class="badge badge-grey">3</span></td><td><button class="btn btn-ghost btn-sm" onclick="nav('projects')">View</button></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="mt-16"></div>
+      <div class="alert alert-blue">ℹ️ <div><strong>FY2026 Project Request Window</strong> opens 1 July 2025. <a href="#" onclick="nav('project-request');return false">Send request to mentors →</a></div></div>
+    </div>
+
+    <!-- ═══ CAMPAIGNS ═══ -->
+    <div class="page" id="page-campaigns">
+      <div class="page-header-row page-header">
+        <div><h1>Campaigns</h1><p>All internship campaigns · FY2023–2025</p></div>
+        <button class="btn btn-primary" onclick="nav('campaign-create')">＋ Create Campaign</button>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <label>Financial Year</label>
+        <select id="camp-filter-fy" onchange="renderCampaigns()">
+          <option value="">All Years</option>
+          <option value="2025">FY2025</option>
+          <option value="2024">FY2024</option>
+          <option value="2023">FY2023</option>
+        </select>
+        <label>Category</label>
+        <select id="camp-filter-cat" onchange="renderCampaigns()">
+          <option value="">All Categories</option>
+          <option value="JC">Junior College (JC)</option>
+          <option value="UG">Undergraduate (UG)</option>
+          <option value="Poly">Polytechnic</option>
+          <option value="Post-JC">Post-JC / Post-Poly</option>
+          <option value="YDSP">YDSP</option>
+        </select>
+        <label>Status</label>
+        <select id="camp-filter-status" onchange="renderCampaigns()">
+          <option value="">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="In Review">In Review</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <span class="filter-reset" onclick="resetCampFilters()">Reset filters</span>
+        <span class="filter-count" id="camp-filter-count"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Campaign Name</th><th>FY</th><th>Category</th><th>Application Window</th><th>Applicants</th><th>Slots</th><th>Status</th><th></th></tr></thead>
+              <tbody id="campaigns-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CAMPAIGN CREATE WIZARD ═══ -->
+    <div class="page" id="page-campaign-create">
+      <div class="page-header"><h1>Create New Campaign</h1><p>Set up campaign details, screening criteria, and application form.</p></div>
+      <div class="wizard-steps">
+        <div class="wizard-step"><div class="step-num active" id="sn1">1</div><div class="step-label active" id="sl1">Campaign Details</div></div>
+        <div class="step-line" id="line1"></div>
+        <div class="wizard-step"><div class="step-num" id="sn2">2</div><div class="step-label" id="sl2">Screening Criteria</div></div>
+        <div class="step-line" id="line2"></div>
+        <div class="wizard-step"><div class="step-num" id="sn3">3</div><div class="step-label" id="sl3">Application Form</div></div>
+        <div class="step-line" id="line3"></div>
+        <div class="wizard-step"><div class="step-num" id="sn4">4</div><div class="step-label" id="sl4">Review & Publish</div></div>
+      </div>
+
+      <div id="wstep1">
+        <div class="card"><div class="card-header"><h2>Step 1 — Campaign Details</h2></div><div class="card-body">
+          <div class="form-section"><div class="form-section-title">📣 Basic Information</div>
+            <div class="form-row">
+              <div class="form-group"><label>Campaign Name *</label><input type="text" value="JC Internship (December 2025)"></div>
+              <div class="form-group"><label>Campaign Type *</label><select><option>JC Internship</option><option>Poly & University Internship</option><option>Post-JC / Post-Poly</option><option>YDSP</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Application Opens *</label><input type="date" value="2025-09-01"></div>
+              <div class="form-group"><label>Application Closes *</label><input type="date" value="2025-10-31"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Internship Start</label><input type="date" value="2025-12-01"></div>
+              <div class="form-group"><label>Internship End</label><input type="date" value="2026-01-31"></div>
+            </div>
+            <div class="form-row form-row-1">
+              <div class="form-group"><label>Description (shown to applicants)</label><textarea rows="2">DSTA's JC December Internship offers JC students the opportunity to work alongside defence scientists and engineers over the year-end school holiday period.</textarea></div>
+            </div>
+          </div>
+          <div class="form-section"><div class="form-section-title">📁 Assign Projects</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px"><input type="checkbox" checked> AI-Powered Threat Detection System <span class="badge badge-navy" style="margin-left:auto">Cyber</span></label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px"><input type="checkbox" checked> UIUX Redesign of DSTA Field Portal <span class="badge badge-navy" style="margin-left:auto">UI/UX</span></label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px"><input type="checkbox"> NLP for Defence Document Analysis <span class="badge badge-navy" style="margin-left:auto">AI/ML</span></label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px"><input type="checkbox"> Network Resilience Testing Framework <span class="badge badge-navy" style="margin-left:auto">Cyber</span></label>
+            </div>
+          </div>
+          <div class="flex gap-8" style="justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="nav('campaigns')">Cancel</button>
+            <button class="btn btn-primary" onclick="wizardNext(1)">Next →</button>
+          </div>
+        </div></div>
+      </div>
+
+      <div id="wstep2" class="hidden">
+        <div class="card"><div class="card-header"><h2>Step 2 — Screening Criteria</h2></div><div class="card-body">
+          <div class="alert alert-blue">ℹ️ Applicants who do not meet ALL criteria will be flagged <strong>FAIL</strong>. You may override.</div>
+          <div class="form-section"><div class="form-section-title">🆔 Eligibility</div>
+            <div class="criteria-block"><h4>Nationality</h4>
+              <div class="form-row form-row-3" style="margin-bottom:0">
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" checked> Singapore Citizen</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox"> Singapore PR</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox"> Open to All</label>
+              </div>
+            </div>
+            <div class="criteria-block"><h4>Internship Category</h4>
+              <div class="form-row form-row-3" style="margin-bottom:0">
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" checked> JC</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox"> Polytechnic</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox"> Undergraduate</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox"> Post-JC / Post-Poly</label>
+              </div>
+            </div>
+            <div class="criteria-block"><h4>Academic</h4>
+              <div class="form-row"><div class="form-group"><label>Minimum GPA (optional)</label><input type="number" placeholder="e.g. 3.0" step="0.1"></div>
+              <div class="form-group"><label>Employment Status</label><select><option value="">Any</option><option>Student</option><option>Undergraduate</option><option>Fresh Graduate</option></select></div></div>
+            </div>
+            <div class="criteria-block"><h4>Other</h4>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" checked> Must <strong>not</strong> be a bonded scholarship recipient</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" checked> Transcript required</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" checked> Resume required</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-section"><div class="form-section-title">🎯 Slots by Category</div>
+            <div class="slot-grid">
+              <div class="slot-item"><label>Junior College</label><input type="number" value="15"></div>
+              <div class="slot-item"><label>Polytechnic</label><input type="number" value="0"></div>
+              <div class="slot-item"><label>Undergraduate</label><input type="number" value="0"></div>
+              <div class="slot-item"><label>Post-JC / Post-Poly</label><input type="number" value="5"></div>
+            </div>
+          </div>
+          <div class="flex gap-8" style="justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="wizardPrev(2)">← Back</button>
+            <button class="btn btn-primary" onclick="wizardNext(2)">Next →</button>
+          </div>
+        </div></div>
+      </div>
+
+      <div id="wstep3" class="hidden">
+        <div class="card"><div class="card-header"><h2>Step 3 — Application Form</h2><button class="btn btn-ghost btn-sm" onclick="nav('forms')">＋ Create New Form</button></div><div class="card-body">
+          <div class="alert alert-blue">ℹ️ Select a form from the Application Bank to attach to this campaign. Applicants will fill in this form when they apply.</div>
+
+          <div class="form-section">
+            <div class="form-section-title">📄 Select Application Form</div>
+            <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:16px">
+              <div class="form-group" style="flex:1">
+                <label>Application Form *</label>
+                <select id="step3-form-select" onchange="onFormSelectChange(this.value)">
+                  <option value="">— Select a form from the Application Bank —</option>
+                </select>
+              </div>
+              <button class="btn btn-ghost" id="step3-preview-btn" style="display:none" onclick="showFormPreview()">👁 Preview Form</button>
+            </div>
+
+            <!-- Preview panel -->
+            <div id="step3-preview-panel" style="display:none;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+              <div style="background:var(--grey-light);padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+                <span style="font-size:13px;font-weight:700" id="step3-preview-title">Form Preview</span>
+                <button class="btn btn-secondary btn-sm" onclick="hideFormPreview()">✕ Close Preview</button>
+              </div>
+              <div style="padding:20px;background:#fff;max-height:420px;overflow-y:auto" id="step3-preview-body"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-8" style="justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="wizardPrev(3)">← Back</button>
+            <button class="btn btn-primary" onclick="wizardNext(3)">Next →</button>
+          </div>
+        </div></div>
+      </div>
+
+      <div id="wstep4" class="hidden">
+        <div class="card"><div class="card-header"><h2>Step 4 — Review & Publish</h2></div><div class="card-body">
+          <div class="alert alert-green">✅ Ready to publish. Review the summary and click Publish.</div>
+          <div class="two-col" style="margin-bottom:16px">
+            <div><div class="form-section-title" style="margin-bottom:10px">Summary</div>
+              <div class="info-list">
+                <div class="info-row"><div class="info-label">Campaign</div><div class="info-value fw-bold">JC Internship (December 2025)</div></div>
+                <div class="info-row"><div class="info-label">Window</div><div class="info-value">1 Sep – 31 Oct 2025</div></div>
+                <div class="info-row"><div class="info-label">Internship Period</div><div class="info-value">Dec 2025 – Jan 2026</div></div>
+                <div class="info-row"><div class="info-label">Total Slots</div><div class="info-value">20 (JC: 15, Post-JC: 5)</div></div>
+              </div>
+            </div>
+            <div><div class="form-section-title" style="margin-bottom:10px">Screening Criteria</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <span class="badge badge-navy">Singapore Citizen</span>
+                <span class="badge badge-navy">JC Category</span>
+                <span class="badge badge-navy">Not Bonded Scholar</span>
+                <span class="badge badge-navy">Transcript Required</span>
+                <span class="badge badge-navy">Resume Required</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-8" style="justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="wizardPrev(4)">← Back</button>
+            <button class="btn btn-secondary">Save Draft</button>
+            <button class="btn btn-primary" onclick="showAlert('Campaign published successfully!');nav('campaigns')">🚀 Publish Campaign</button>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT REPOSITORY ═══ -->
+    <div class="page" id="page-projects">
+      <div class="page-header-row page-header">
+        <div><h1>Project Repository</h1><p>FY2025 approved internship projects</p></div>
+        <button class="btn btn-primary" onclick="nav('project-request')">＋ Request FY2026 Projects</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="project-card"><div class="pc-header"><div class="pc-title">AI-Powered Threat Detection</div><span class="badge badge-green">Active</span></div><div class="pc-mentor">👤 Dr Lim Jun Wei · Cyber Division</div><div class="pc-tags"><span class="badge badge-navy">Cybersecurity</span><span class="badge badge-navy">AI/ML</span><span class="badge badge-grey">UG:2 · Poly:1</span></div></div>
+        <div class="project-card"><div class="pc-header"><div class="pc-title">UIUX Redesign of DSTA Field Portal</div><span class="badge badge-green">Active</span></div><div class="pc-mentor">👤 Mdm Sarah Ng · Digital Services</div><div class="pc-tags"><span class="badge badge-navy">UI/UX</span><span class="badge badge-grey">UG:1 · Poly:2</span></div></div>
+        <div class="project-card"><div class="pc-header"><div class="pc-title">Unmanned Air Vehicle Simulation</div><span class="badge badge-green">Active</span></div><div class="pc-mentor">👤 Mr Ravi Krishnan · Air Systems</div><div class="pc-tags"><span class="badge badge-navy">Air Systems</span><span class="badge badge-grey">UG:3</span></div></div>
+        <div class="project-card"><div class="pc-header"><div class="pc-title">Smart Infrastructure Monitoring</div><span class="badge badge-green">Active</span></div><div class="pc-mentor">👤 Mr Chen Bao Tian · Land Systems</div><div class="pc-tags"><span class="badge badge-navy">Land Systems</span><span class="badge badge-grey">UG:2 · Post-Poly:1</span></div></div>
+        <div class="project-card"><div class="pc-header"><div class="pc-title">NLP for Defence Document Analysis</div><span class="badge badge-amber">1 slot left</span></div><div class="pc-mentor">👤 Dr Priya Sharma · Advanced Systems</div><div class="pc-tags"><span class="badge badge-navy">AI/ML</span><span class="badge badge-grey">UG:2</span></div></div>
+        <div class="project-card"><div class="pc-header"><div class="pc-title">Network Resilience Testing</div><span class="badge badge-green">Active</span></div><div class="pc-mentor">👤 Mr Tan Yong Jie · Cyber Division</div><div class="pc-tags"><span class="badge badge-navy">Cybersecurity</span><span class="badge badge-grey">UG:2 · Poly:1</span></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT REQUEST ═══ -->
+    <div class="page" id="page-project-request">
+      <div class="page-header"><h1>Request FY2026 Projects</h1><p>Send project submission request to mentors.</p></div>
+      <div class="card"><div class="card-header"><h2>New Project Request</h2></div><div class="card-body">
+        <div class="form-section"><div class="form-section-title">📋 Project Details</div>
+          <div class="form-row"><div class="form-group"><label>Project Title</label><input type="text" placeholder="e.g. AI-Powered Logistics Optimisation"></div><div class="form-group"><label>Mentor Name</label><input type="text"></div></div>
+          <div class="form-row"><div class="form-group"><label>Division</label><input type="text"></div><div class="form-group"><label>Area of Work</label><select><option>Cybersecurity</option><option>AI/ML</option><option>UI/UX</option><option>Land Systems</option><option>Air Systems</option><option>Advanced Systems</option><option>Building & Infrastructure</option></select></div></div>
+          <div class="form-row form-row-1"><div class="form-group"><label>Project Description</label><textarea rows="3" placeholder="Brief description…"></textarea></div></div>
+          <div class="form-row"><div class="form-group"><label>Disciplines Required</label><input type="text" placeholder="e.g. Computer Science, Electrical Engineering"></div><div class="form-group"><label>Duration</label><select><option>8 weeks</option><option>10 weeks</option><option>3 months</option><option>6 months</option></select></div></div>
+        </div>
+        <div class="form-section"><div class="form-section-title">🎓 Slots by Category</div>
+          <div class="slot-grid">
+            <div class="slot-item"><label>Undergraduate</label><input type="number" value="0" min="0"></div>
+            <div class="slot-item"><label>Junior College</label><input type="number" value="0" min="0"></div>
+            <div class="slot-item"><label>Post-JC / Post-Poly</label><input type="number" value="0" min="0"></div>
+            <div class="slot-item"><label>Polytechnic</label><input type="number" value="0" min="0"></div>
+          </div>
+        </div>
+        <div class="flex gap-8" style="justify-content:flex-end">
+          <button class="btn btn-secondary" onclick="nav('projects')">Cancel</button>
+          <button class="btn btn-primary" onclick="showAlert('Request sent to mentor!');nav('projects')">Send Request</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ═══ APPLICANTS ═══ -->
+    <div class="page" id="page-applicants">
+      <div class="page-header"><h1>All Applicants</h1><p>Across all campaigns and financial years</p></div>
+
+      <div class="filter-bar">
+        <label>Campaign</label>
+        <select id="app-filter-camp" onchange="renderApplicants()">
+          <option value="">All Campaigns</option>
+        </select>
+        <label>Category</label>
+        <select id="app-filter-cat" onchange="renderApplicants()">
+          <option value="">All Categories</option>
+          <option value="JC">Junior College (JC)</option>
+          <option value="UG">Undergraduate (UG)</option>
+          <option value="Poly">Polytechnic</option>
+          <option value="Post-JC">Post-JC / Post-Poly</option>
+          <option value="YDSP">YDSP</option>
+        </select>
+        <label>Screening</label>
+        <select id="app-filter-screen" onchange="renderApplicants()">
+          <option value="">All Results</option>
+          <option value="PASS">Pass</option>
+          <option value="FAIL">Fail</option>
+          <option value="Override">Overridden</option>
+        </select>
+        <label>Matching</label>
+        <select id="app-filter-match" onchange="renderApplicants()">
+          <option value="">All</option>
+          <option value="Matched">Matched</option>
+          <option value="Pending">Pending</option>
+          <option value="No Match">No Match</option>
+        </select>
+        <label>FY</label>
+        <select id="app-filter-fy" onchange="renderApplicants()">
+          <option value="">All Years</option>
+          <option value="2025">FY2025</option>
+          <option value="2024">FY2024</option>
+          <option value="2023">FY2023</option>
+        </select>
+        <span class="filter-reset" onclick="resetAppFilters()">Reset</span>
+        <span class="filter-count" id="app-filter-count"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Applicant</th><th>FY</th><th>Campaign</th><th>Category</th><th>Nationality</th><th>GPA</th><th>Submitted</th><th>Screening</th><th>Matching</th><th></th></tr></thead>
+              <tbody id="applicants-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="app-pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ FORMS — APPLICATION BANK ═══ -->
+    <div class="page" id="page-forms">
+      <div class="page-header-row page-header">
+        <div><h1>Forms</h1><p>Application Bank — saved form templates for campaigns</p></div>
+        <button class="btn btn-primary" onclick="nav('form-builder')">＋ Create New Form</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px" id="form-bank-grid"></div>
+    </div>
+
+    <!-- ═══ FORMS — FORM BUILDER ═══ -->
+    <div class="page" id="page-form-builder">
+      <div class="page-header-row page-header">
+        <div><h1 id="builder-title">New Form</h1><p>Build a custom application form and save it to the Application Bank.</p></div>
+        <div class="flex gap-8">
+          <button class="btn btn-secondary" onclick="nav('forms')">Cancel</button>
+          <button class="btn btn-ghost" onclick="toggleBuilderPreview()">👁 Preview</button>
+          <button class="btn btn-primary" onclick="saveFormToBank()">💾 Save to Application Bank</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+        <!-- Left: Builder -->
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><h2>Form Details</h2></div>
+            <div class="card-body">
+              <div class="form-group"><label>Form Name *</label><input type="text" id="builder-form-name" placeholder="e.g. JC Internship Application Form"></div>
+              <div class="form-group" style="margin-top:12px"><label>Description (optional)</label><input type="text" id="builder-form-desc" placeholder="Brief description of this form's purpose"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Form Fields <span id="builder-field-count" style="font-weight:400;color:var(--text-muted);font-size:13px">(0 fields)</span></h2>
+              <div class="flex gap-8">
+                <select id="add-field-type" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px">
+                  <option value="text">Text Input</option>
+                  <option value="textarea">Long Text</option>
+                  <option value="dropdown">Dropdown</option>
+                  <option value="checkbox">Checkboxes</option>
+                  <option value="radio">Yes / No</option>
+                  <option value="date">Date</option>
+                  <option value="file">File Upload</option>
+                  <option value="number">Number</option>
+                </select>
+                <button class="btn btn-ghost btn-sm" onclick="addBuilderField()">＋ Add Field</button>
+              </div>
+            </div>
+            <div class="card-body" style="padding:12px">
+              <div id="builder-fields-list" style="display:flex;flex-direction:column;gap:8px">
+                <div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px;border:2px dashed var(--border);border-radius:var(--radius)">
+                  No fields yet. Use the dropdown above to add fields.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Preview -->
+        <div>
+          <div class="card" id="builder-preview-panel">
+            <div class="card-header" style="background:var(--navy);border-radius:var(--radius) var(--radius) 0 0">
+              <h2 style="color:#fff">Live Preview</h2>
+              <span style="font-size:12px;color:rgba(255,255,255,.5)">as seen by applicant</span>
+            </div>
+            <div class="card-body" id="builder-preview-body" style="max-height:600px;overflow-y:auto">
+              <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0">Preview will update as you add fields.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CAMPAIGN DETAIL ═══ -->
+    <div class="page" id="page-campaign-detail">
+      <div class="page-header-row page-header">
+        <div><h1>JC Internship (June 2025)</h1><p>1 Mar – 30 Apr 2025 · <span class="badge badge-green">Open</span> · 48 applicants · 20 slots</p></div>
+        <div class="flex gap-8">
+          <button class="btn btn-secondary btn-sm" onclick="nav('campaigns')">← Back</button>
+          <button class="btn btn-primary btn-sm" onclick="nav('screening')">Review Screening →</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-body" style="padding:0">
+        <table><thead><tr><th>Applicant</th><th>Category</th><th>Nationality</th><th>GPA</th><th>System Screening</th><th>IO Decision</th><th></th></tr></thead>
+        <tbody>
+          <tr onclick="nav('applicant-detail')" style="cursor:pointer"><td><div class="fw-bold">Chua Jun Xian</div><div class="text-muted text-sm">chua.jx@email.com</div></td><td><span class="badge badge-navy">JC</span></td><td>SC</td><td>—</td><td><span class="badge badge-green">✓ PASS</span></td><td><span class="badge badge-grey">Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();nav('applicant-detail')">Review</button></td></tr>
+          <tr><td><div class="fw-bold">Priya Rajan</div><div class="text-muted text-sm">priya.r@email.com</div></td><td><span class="badge badge-navy">JC</span></td><td>SC</td><td>—</td><td><span class="badge badge-green">✓ PASS</span></td><td><span class="badge badge-green">Confirmed</span></td><td><button class="btn btn-ghost btn-sm">Review</button></td></tr>
+          <tr><td><div class="fw-bold">Mohamed Fariz</div><div class="text-muted text-sm">mfariz@email.com</div></td><td><span class="badge badge-navy">JC</span></td><td>SC</td><td>—</td><td><span class="badge badge-red">✗ FAIL</span></td><td><span class="badge badge-green">Overridden <span class="override-tag">IO</span></span></td><td><button class="btn btn-ghost btn-sm">Review</button></td></tr>
+          <tr><td><div class="fw-bold">Tan Xiu Wei</div></td><td><span class="badge badge-navy">JC</span></td><td>PR</td><td>—</td><td><span class="badge badge-red">✗ FAIL</span></td><td><span class="badge badge-grey">Pending</span></td><td><button class="btn btn-ghost btn-sm">Review</button></td></tr>
+        </tbody></table>
+      </div></div>
+    </div>
+
+    <!-- ═══ SCREENING REVIEW ═══ -->
+    <div class="page" id="page-screening">
+      <div class="page-header-row page-header">
+        <div><h1>Screening Review</h1><p>Review system-generated screening results. Override if needed.</p></div>
+        <span class="badge badge-amber" style="align-self:center;font-size:12px;padding:6px 12px">8 pending review</span>
+      </div>
+      <div class="alert alert-blue">ℹ️ Applicants are automatically evaluated against the campaign's screening criteria. Click <strong>Override</strong> on any result to add a reason and change the decision.</div>
+      <div class="card">
+        <div class="card-header"><h2>JC Internship (June 2025) — Screening Results</h2></div>
+        <div class="card-body" style="padding:0">
+          <table><thead><tr><th>Applicant</th><th>Category</th><th>Criteria Failed</th><th>System Result</th><th>IO Decision</th><th>Action</th></tr></thead>
+          <tbody id="screening-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT MATCHING ═══ -->
+    <div class="page" id="page-matching">
+      <div class="page-header-row page-header">
+        <div><h1>Project Matching Review</h1><p>Review system-recommended matches for shortlisted applicants.</p></div>
+        <span class="badge badge-amber" style="align-self:center;font-size:12px;padding:6px 12px">5 pending</span>
+      </div>
+      <div class="alert alert-blue">ℹ️ Matches are based on area of interest, course of study, and internship category. Up to 3 suggestions per applicant. No match = manual assignment required.</div>
+      <div class="card">
+        <div class="card-header"><h2>JC Internship (June 2025) — Matching Queue</h2></div>
+        <div class="card-body" style="padding:0">
+          <table><thead><tr><th>Applicant</th><th>Interests</th><th>System Matches</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="fw-bold">Chua Jun Xian</div><div class="text-muted text-sm">JC · SC</div></td><td><span class="badge badge-navy">Cybersecurity</span> <span class="badge badge-navy">AI/ML</span></td><td><span class="badge badge-green">3 matches</span></td><td><span class="badge badge-amber">Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="openMatchDetail('chua')">Review →</button></td></tr>
+            <tr><td><div class="fw-bold">Lim Mei Ling</div><div class="text-muted text-sm">Post-JC · SC</div></td><td><span class="badge badge-navy">UI/UX</span></td><td><span class="badge badge-green">2 matches</span></td><td><span class="badge badge-amber">Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="openMatchDetail('lim')">Review →</button></td></tr>
+            <tr><td><div class="fw-bold">Reuben Tan</div><div class="text-muted text-sm">JC · SC</div></td><td><span class="badge badge-navy">Land Systems</span></td><td><span class="badge badge-red">No match</span></td><td><span class="badge badge-amber">Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="openMatchDetail('reuben')">Review →</button></td></tr>
+            <tr><td><div class="fw-bold">Priya Rajan</div><div class="text-muted text-sm">JC · SC</div></td><td><span class="badge badge-navy">AI/ML</span> <span class="badge badge-navy">Cybersecurity</span></td><td><span class="badge badge-green">3 matches</span></td><td><span class="badge badge-green">Confirmed</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div id="match-detail" class="hidden" style="margin-top:20px">
+        <div class="card">
+          <div class="card-header"><h2 id="match-detail-name"></h2><button class="btn btn-secondary btn-sm" onclick="closeMatchDetail()">✕ Close</button></div>
+          <div class="card-body">
+            <div class="two-col">
+              <div>
+                <div class="form-section-title" style="margin-bottom:10px">Applicant Profile</div>
+                <div class="info-list">
+                  <div class="info-row"><div class="info-label">Category</div><div class="info-value" id="md-category"></div></div>
+                  <div class="info-row"><div class="info-label">Course</div><div class="info-value" id="md-course"></div></div>
+                  <div class="info-row"><div class="info-label">Interests</div><div class="info-value" id="md-interests"></div></div>
+                  <div class="info-row"><div class="info-label">Preferred Period</div><div class="info-value">Jun – Aug 2025</div></div>
+                </div>
+              </div>
+              <div>
+                <div class="form-section-title" style="margin-bottom:10px">System Match Results</div>
+                <div id="match-cards-container"></div>
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="form-section-title" style="margin-bottom:10px">IO Decision</div>
+            <div class="flex gap-8" style="align-items:flex-end;flex-wrap:wrap">
+              <div class="form-group" style="flex:1;min-width:200px"><label>Assign / Override Project</label>
+                <select id="manual-assign"><option value="">— Accept system recommendation —</option>
+                  <option>AI-Powered Threat Detection System</option><option>UIUX Redesign of DSTA Field Portal</option>
+                  <option>NLP for Defence Document Analysis</option><option>Network Resilience Testing Framework</option>
+                  <option>Unmanned Air Vehicle Simulation</option><option>Smart Infrastructure Monitoring</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:1;min-width:200px"><label>Remarks</label><input type="text" placeholder="Optional note…"></div>
+              <button class="btn btn-primary" onclick="confirmMatch()">✓ Confirm Match</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ APPLICANT DETAIL ═══ -->
+    <div class="page" id="page-applicant-detail">
+      <div class="page-header-row page-header">
+        <div><h1>Chua Jun Xian</h1><p>JC Internship (June 2025) · Applied 12 Mar 2025</p></div>
+        <button class="btn btn-secondary btn-sm" onclick="nav('campaign-detail')">← Back</button>
+      </div>
+      <div class="panel-grid">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><h2>Personal Particulars</h2></div>
+            <div class="card-body">
+              <div class="info-list">
+                <div class="info-row"><div class="info-label">Full Name</div><div class="info-value fw-bold">Chua Jun Xian</div></div>
+                <div class="info-row"><div class="info-label">NRIC</div><div class="info-value">S●●●●●●1A</div></div>
+                <div class="info-row"><div class="info-label">Email</div><div class="info-value">chua.jx@email.com</div></div>
+                <div class="info-row"><div class="info-label">Mobile</div><div class="info-value">9●●● ●●●3</div></div>
+                <div class="info-row"><div class="info-label">Date of Birth</div><div class="info-value">14 Aug 2007</div></div>
+                <div class="info-row"><div class="info-label">Nationality</div><div class="info-value">Singapore Citizen</div></div>
+                <div class="info-row"><div class="info-label">Bonded Scholar</div><div class="info-value"><span class="badge badge-green">No</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Documents</h2></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:6px">📄 <span style="flex:1;font-size:13px">Transcript_ChuaJX.pdf</span><button class="btn btn-ghost btn-sm">View</button></div>
+                <div style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:6px">📄 <span style="flex:1;font-size:13px">Resume_ChuaJX.pdf</span><button class="btn btn-ghost btn-sm">View</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><h2>Academic & Internship Info</h2></div>
+            <div class="card-body">
+              <div class="info-list">
+                <div class="info-row"><div class="info-label">Category</div><div class="info-value">Junior College (JC)</div></div>
+                <div class="info-row"><div class="info-label">Course</div><div class="info-value">H2 Physics, H2 Computing, H2 Maths</div></div>
+                <div class="info-row"><div class="info-label">Year of Study</div><div class="info-value">JC2</div></div>
+                <div class="info-row"><div class="info-label">GPA</div><div class="info-value">—</div></div>
+                <div class="info-row"><div class="info-label">Preferred Period</div><div class="info-value">2 Jun – 29 Aug 2025</div></div>
+              </div>
+              <hr class="divider">
+              <div class="form-section-title" style="margin-bottom:8px">Area of Interest</div>
+              <div class="flex gap-8"><span class="badge badge-blue">Cybersecurity</span><span class="badge badge-blue">AI / ML</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Screening & Matching</h2></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div>
+                  <div class="form-section-title" style="margin-bottom:8px">Screening</div>
+                  <span class="badge badge-green" style="font-size:13px;padding:5px 12px">✓ PASS</span>
+                  <div class="text-muted text-sm mt-8">✅ SC · ✅ JC · ✅ Not Bonded · ✅ Transcript · ✅ Resume</div>
+                </div>
+                <div>
+                  <div class="form-section-title" style="margin-bottom:8px">Matching</div>
+                  <span class="badge badge-amber" style="font-size:13px;padding:5px 12px">⏳ Pending</span>
+                  <div class="mt-8"><button class="btn btn-primary btn-sm" onclick="nav('matching');setTimeout(()=>openMatchDetail('chua'),100)">Review Matches →</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.2);display:none;max-width:360px;z-index:999;"></div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+
+const CAMPAIGNS = [
+  // FY2025
+  { id:'c25a', name:'JC Internship (June 2025)',          fy:'2025', categories:['JC'],          window:'1 Mar – 30 Apr 2025',   slots:20,  applicants:48, status:'Open'      },
+  { id:'c25b', name:'Poly & University Internship 2025',  fy:'2025', categories:['UG','Poly'],    window:'15 Feb – 31 May 2025',  slots:45,  applicants:71, status:'Open'      },
+  { id:'c25c', name:'YDSP Summer 2025',                   fy:'2025', categories:['YDSP'],         window:'1 Jan – 28 Feb 2025',   slots:15,  applicants:23, status:'In Review'  },
+  { id:'c25d', name:'Post-JC / Post-Poly Internship 2025',fy:'2025', categories:['Post-JC'],      window:'1 Apr – 30 Jun 2025',   slots:12,  applicants:31, status:'Open'      },
+  // FY2024
+  { id:'c24a', name:'JC Internship (June 2024)',          fy:'2024', categories:['JC'],           window:'1 Mar – 30 Apr 2024',   slots:20,  applicants:52, status:'Closed'    },
+  { id:'c24b', name:'JC Internship (December 2024)',      fy:'2024', categories:['JC'],           window:'1 Sep – 31 Oct 2024',   slots:18,  applicants:39, status:'Closed'    },
+  { id:'c24c', name:'Poly & University Internship 2024',  fy:'2024', categories:['UG','Poly'],    window:'15 Feb – 31 May 2024',  slots:45,  applicants:68, status:'Closed'    },
+  { id:'c24d', name:'YDSP Summer 2024',                   fy:'2024', categories:['YDSP'],         window:'1 Jan – 28 Feb 2024',   slots:15,  applicants:19, status:'Closed'    },
+  { id:'c24e', name:'Post-JC / Post-Poly Internship 2024',fy:'2024', categories:['Post-JC'],      window:'1 Apr – 30 Jun 2024',   slots:10,  applicants:24, status:'Closed'    },
+  // FY2023
+  { id:'c23a', name:'JC Internship (June 2023)',          fy:'2023', categories:['JC'],           window:'1 Mar – 30 Apr 2023',   slots:18,  applicants:44, status:'Closed'    },
+  { id:'c23b', name:'JC Internship (December 2023)',      fy:'2023', categories:['JC'],           window:'1 Sep – 31 Oct 2023',   slots:16,  applicants:33, status:'Closed'    },
+  { id:'c23c', name:'Poly & University Internship 2023',  fy:'2023', categories:['UG','Poly'],    window:'15 Feb – 31 May 2023',  slots:40,  applicants:61, status:'Closed'    },
+  { id:'c23d', name:'YDSP Summer 2023',                   fy:'2023', categories:['YDSP'],         window:'1 Jan – 28 Feb 2023',   slots:12,  applicants:17, status:'Closed'    },
+];
+
+// ── Applicant generator ──
+const firstNames = ['Wei Jian','Jun Xian','Hui Min','Bao Tian','Mei Ling','Yong Jie','Xiu Wei',
+  'Reuben','Priya','Mohamed Fariz','Nur Aisyah','David','Aloysius','Fatimah','Sarah',
+  'Ryan','Aiden','Ethan','Lucas','Javier','Natasha','Clarissa','Bernice','Valerie','Kenneth',
+  'Aaron','Bryan','Darren','Elijah','Felix','Gerald','Hayden','Ivan','Jayden','Kevin',
+  'Leon','Marcus','Nathan','Oliver','Patrick','Qian Yi','Russell','Shaun','Timothy','Umar',
+  'Victor','Warren','Xavier','Yusuf','Zachary','Adeline','Belinda','Cheryl','Diana','Emily',
+  'Fiona','Grace','Hannah','Iris','Jessica','Karen','Lydia','Mandy','Nicole','Olivia',
+  'Pamela','Rachel','Stephanie','Tiffany','Uma','Vanessa','Wendy','Xin Yi','Yasmin','Zoe',
+  'Ravi','Arjun','Kavya','Sanjay','Meena','Farid','Hafiz','Nadia','Syafiq','Aishah'];
+const lastNames = ['Tan','Lim','Lee','Ng','Wong','Chan','Ong','Koh','Teo','Goh',
+  'Chen','Ho','Chua','Yeo','Low','Chong','Poh','Sim','Chia','Foo',
+  'Rajan','Sharma','Kumar','Krishnan','Muthu','Rahman','Abdullah','Hassan','Ismail','Yusof',
+  'bin Ahmad','binte Ali','Balachandran','Subramaniam','Pillai'];
+const courses = {
+  'JC': ['H2 Computing, H2 Physics','H2 Maths, H2 Chemistry','H2 Physics, H2 Maths','H2 Biology, H2 Chemistry','H2 Economics, H2 Maths'],
+  'UG': ['Computer Science','Electrical Engineering','Mechanical Engineering','Information Systems','Data Science and Analytics','Computer Engineering','Physics','Mathematics'],
+  'Poly': ['Information Technology','Electrical & Electronic Engineering','Mechatronics','Cybersecurity & Digital Forensics','Game Design & Development','Biomedical Engineering'],
+  'Post-JC': ['A-Level Graduate (Science)','A-Level Graduate (Arts)','A-Level Graduate (Commerce)'],
+  'YDSP': ['Secondary 3','Secondary 4','Junior College 1'],
+};
+const interests = ['Cybersecurity','AI/ML','UI/UX','Land Systems','Air Systems','Advanced Systems','Building & Infrastructure'];
+const natOptions = ['SC','SC','SC','SC','SC','PR','PR','Foreigner'];
+const screenOpts = ['PASS','PASS','PASS','PASS','PASS','PASS','FAIL','FAIL'];
+const matchOpts  = ['Matched','Matched','Matched','Pending','Pending','No Match'];
+
+let allApplicants = [];
+
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rndN(n)  { return Math.floor(Math.random() * n); }
+function pad2(n)  { return String(n).padStart(2,'0'); }
+function rndDate(y) {
+  const m = rndN(10)+1, d = rndN(25)+1;
+  return `${pad2(d)} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`;
+}
+
+(function generateApplicants() {
+  let id = 1;
+  CAMPAIGNS.forEach(camp => {
+    const cats = camp.categories;
+    const count = camp.applicants;
+    for (let i = 0; i < count; i++) {
+      const cat = rnd(cats);
+      const fn  = rnd(firstNames);
+      const ln  = rnd(lastNames);
+      const nat = rnd(natOptions);
+      const sys = rnd(screenOpts);
+      const ov  = (sys === 'FAIL' && Math.random() < 0.25) ? 'PASS' : null;
+      const matchable = sys === 'PASS' || ov === 'PASS';
+      const match = matchable ? rnd(matchOpts) : '—';
+      const gpa   = (cat === 'UG' || cat === 'Poly') ? (2.5 + Math.random() * 2).toFixed(2) : '—';
+      const interest1 = rnd(interests);
+      let interest2 = rnd(interests); while (interest2 === interest1) interest2 = rnd(interests);
+      allApplicants.push({
+        id: id++,
+        name: fn + ' ' + ln,
+        email: (fn.toLowerCase().replace(/\s/g,'') + '.' + ln.toLowerCase().replace(/\s/g,'').slice(0,3) + '@email.com'),
+        campaign: camp.name,
+        campaignId: camp.id,
+        fy: camp.fy,
+        category: cat,
+        nationality: nat,
+        gpa: gpa,
+        submitted: rndDate(parseInt(camp.fy)),
+        screening: sys,
+        override: ov,
+        matching: match,
+        interests: [interest1, interest2],
+        course: rnd(courses[cat] || courses['JC']),
+      });
+    }
+  });
+  document.getElementById('sb-app-count').textContent = allApplicants.length;
+  document.getElementById('dash-total').textContent = allApplicants.length;
+})();
+
+// ════════════════════════════════════════════
+// CAMPAIGNS TABLE
+// ════════════════════════════════════════════
+function renderCampaigns() {
+  const fy     = document.getElementById('camp-filter-fy').value;
+  const cat    = document.getElementById('camp-filter-cat').value;
+  const status = document.getElementById('camp-filter-status').value;
+
+  let filtered = CAMPAIGNS.filter(c => {
+    if (fy     && c.fy !== fy) return false;
+    if (cat    && !c.categories.includes(cat)) return false;
+    if (status && c.status !== status) return false;
+    return true;
+  });
+  document.getElementById('camp-filter-count').textContent = `${filtered.length} of ${CAMPAIGNS.length} campaigns`;
+
+  const catBadge = {
+    'JC':'badge-navy','UG':'badge-blue','Poly':'badge-navy',
+    'Post-JC':'badge-navy','YDSP':'badge-navy'
+  };
+  const statusBadge = { 'Open':'badge-green','In Review':'badge-amber','Closed':'badge-grey' };
+
+  document.getElementById('campaigns-tbody').innerHTML = filtered.map(c => `
+    <tr style="cursor:pointer" onclick="nav('campaign-detail')">
+      <td class="fw-bold">${c.name}</td>
+      <td><span class="badge badge-grey">FY${c.fy}</span></td>
+      <td>${c.categories.map(ct=>`<span class="badge ${catBadge[ct]||'badge-grey'}" style="margin-right:3px">${ct}</span>`).join('')}</td>
+      <td>${c.window}</td>
+      <td>${c.applicants}</td>
+      <td>${c.slots}</td>
+      <td><span class="badge ${statusBadge[c.status]||'badge-grey'}">${c.status}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();nav('campaign-detail')">Manage →</button></td>
+    </tr>`).join('');
+}
+function resetCampFilters() {
+  ['camp-filter-fy','camp-filter-cat','camp-filter-status'].forEach(id => document.getElementById(id).value = '');
+  renderCampaigns();
+}
+
+// ════════════════════════════════════════════
+// APPLICANTS TABLE
+// ════════════════════════════════════════════
+let appPage = 1;
+const APP_PAGE_SIZE = 25;
+
+function populateCampaignDropdown() {
+  const sel = document.getElementById('app-filter-camp');
+  CAMPAIGNS.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.name} (FY${c.fy})`;
+    sel.appendChild(opt);
+  });
+}
+
+function renderApplicants() {
+  const camp   = document.getElementById('app-filter-camp').value;
+  const cat    = document.getElementById('app-filter-cat').value;
+  const screen = document.getElementById('app-filter-screen').value;
+  const match  = document.getElementById('app-filter-match').value;
+  const fy     = document.getElementById('app-filter-fy').value;
+
+  let filtered = allApplicants.filter(a => {
+    if (camp   && a.campaignId !== camp) return false;
+    if (cat    && a.category !== cat)    return false;
+    if (fy     && a.fy !== fy)           return false;
+    if (screen === 'Override' && !a.override) return false;
+    if (screen === 'PASS'     && a.screening !== 'PASS' && !a.override) return false;
+    if (screen === 'FAIL'     && a.screening !== 'FAIL') return false;
+    if (match  && a.matching !== match)  return false;
+    return true;
+  });
+
+  document.getElementById('app-filter-count').textContent = `${filtered.length} applicant${filtered.length!==1?'s':''} found`;
+
+  const total = filtered.length;
+  const pages = Math.ceil(total / APP_PAGE_SIZE);
+  if (appPage > pages) appPage = 1;
+  const slice = filtered.slice((appPage-1)*APP_PAGE_SIZE, appPage*APP_PAGE_SIZE);
+
+  const screenBadge = a => {
+    if (a.override) return `<span class="badge badge-green">PASS <span class="override-tag">IO</span></span>`;
+    return a.screening === 'PASS'
+      ? `<span class="badge badge-green">✓ PASS</span>`
+      : `<span class="badge badge-red">✗ FAIL</span>`;
+  };
+  const matchBadge = m => {
+    if (m === 'Matched')  return `<span class="badge badge-green">Matched</span>`;
+    if (m === 'Pending')  return `<span class="badge badge-amber">Pending</span>`;
+    if (m === 'No Match') return `<span class="badge badge-red">No Match</span>`;
+    return `<span class="badge badge-grey">—</span>`;
+  };
+
+  document.getElementById('applicants-tbody').innerHTML = slice.map(a => `
+    <tr style="cursor:pointer" onclick="nav('applicant-detail')">
+      <td><div class="fw-bold">${a.name}</div><div class="text-muted text-sm">${a.email}</div></td>
+      <td><span class="badge badge-grey">FY${a.fy}</span></td>
+      <td style="max-width:180px;font-size:12px">${a.campaign}</td>
+      <td><span class="badge badge-navy">${a.category}</span></td>
+      <td>${a.nationality}</td>
+      <td>${a.gpa}</td>
+      <td style="font-size:12px">${a.submitted}</td>
+      <td>${screenBadge(a)}</td>
+      <td>${matchBadge(a.matching)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();nav('applicant-detail')">View</button></td>
+    </tr>`).join('');
+
+  // Pagination
+  let pag = '';
+  if (pages > 1) {
+    pag += `<button class="page-btn" onclick="changePage(${appPage-1})" ${appPage===1?'disabled':''}>‹</button>`;
+    for (let p = Math.max(1,appPage-2); p <= Math.min(pages,appPage+2); p++) {
+      pag += `<button class="page-btn${p===appPage?' active':''}" onclick="changePage(${p})">${p}</button>`;
+    }
+    pag += `<button class="page-btn" onclick="changePage(${appPage+1})" ${appPage===pages?'disabled':''}>›</button>`;
+    pag += `<span class="page-info">Page ${appPage} of ${pages} · ${total} total</span>`;
+  } else {
+    pag = `<span class="page-info">${total} applicant${total!==1?'s':''}</span>`;
+  }
+  document.getElementById('app-pagination').innerHTML = pag;
+}
+function changePage(p) { if(p<1) return; appPage=p; renderApplicants(); }
+function resetAppFilters() {
+  ['app-filter-camp','app-filter-cat','app-filter-screen','app-filter-match','app-filter-fy'].forEach(id=>document.getElementById(id).value='');
+  appPage=1; renderApplicants();
+}
+
+// ════════════════════════════════════════════
+// GLOBAL SEARCH
+// ════════════════════════════════════════════
+function handleSearch(q) {
+  const dd = document.getElementById('search-dropdown');
+  q = q.trim().toLowerCase();
+  if (!q || q.length < 2) { dd.classList.remove('open'); return; }
+  const results = allApplicants.filter(a =>
+    a.name.toLowerCase().includes(q) ||
+    a.email.toLowerCase().includes(q)
+  ).slice(0, 12);
+
+  if (!results.length) {
+    dd.innerHTML = `<div class="search-no-result">No applicants found for "<b>${q}</b>"</div>`;
+  } else {
+    dd.innerHTML = results.map(a => {
+      const initials = a.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+      const siBadge = a.screening==='PASS' ? '🟢' : '🔴';
+      return `<div class="search-result-item" onclick="nav('applicant-detail');closeSearch()">
+        <div class="sri-avatar">${initials}</div>
+        <div class="sri-info">
+          <div class="sri-name">${a.name} ${siBadge}</div>
+          <div class="sri-meta">${a.campaign} · ${a.category} · FY${a.fy}</div>
+        </div>
+        <span class="badge badge-grey" style="font-size:10px">${a.nationality}</span>
+      </div>`;
+    }).join('');
+  }
+  dd.classList.add('open');
+}
+function closeSearch() {
+  document.getElementById('search-dropdown').classList.remove('open');
+  document.getElementById('global-search').value = '';
+}
+
+// ════════════════════════════════════════════
+// SCREENING TABLE
+// ════════════════════════════════════════════
+const screeningData = [
+  { id:1, name:'Tan Xiu Wei',   cat:'JC',     nat:'PR', failed:['Nationality (PR — must be SC)'],           system:'FAIL', override:null },
+  { id:2, name:'Lee Kang Ming', cat:'JC',     nat:'SC', failed:['Bonded scholarship recipient'],             system:'FAIL', override:null },
+  { id:3, name:'Nur Aisyah',    cat:'Poly',   nat:'SC', failed:['Internship category mismatch (Poly/JC)'],  system:'FAIL', override:null },
+  { id:4, name:'David Ong',     cat:'UG',     nat:'SC', failed:['Category mismatch (UG)','Missing transcript'], system:'FAIL', override:null },
+  { id:5, name:'Goh Hui Min',   cat:'JC',     nat:'SC', failed:['Missing resume'],                          system:'FAIL', override:null },
+  { id:6, name:'Aloysius Lim',  cat:'Post-JC',nat:'SC', failed:[],                                          system:'PASS', override:null },
+  { id:7, name:'Reuben Tan',    cat:'JC',     nat:'SC', failed:[],                                          system:'PASS', override:null },
+  { id:8, name:'Fatimah Binte', cat:'JC',     nat:'SC', failed:['Missing transcript'],                      system:'FAIL', override:null },
+];
+function renderScreening() {
+  document.getElementById('screening-tbody').innerHTML = screeningData.map(r => {
+    const isFail = r.system === 'FAIL';
+    const ov = r.override === null ? `<span class="badge badge-grey">—</span>`
+      : r.override === 'PASS' ? `<span class="badge badge-green">Override: PASS <span class="override-tag">IO</span></span>`
+      : `<span class="badge badge-red">Override: FAIL <span class="override-tag">IO</span></span>`;
+    return `<tr>
+      <td class="fw-bold">${r.name}</td>
+      <td><span class="badge badge-navy">${r.cat}</span> <span class="badge badge-grey">${r.nat}</span></td>
+      <td>${r.failed.length ? r.failed.map(f=>`<div class="text-sm" style="color:var(--red)">✗ ${f}</div>`).join('') : '<span class="text-sm text-muted">—</span>'}</td>
+      <td><span class="badge ${isFail?'badge-red':'badge-green'}">${isFail?'✗ FAIL':'✓ PASS'}</span></td>
+      <td>${ov}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${isFail && r.override===null ? `<button class="btn btn-ghost btn-sm" onclick="doOverride(${r.id},'PASS')">Override → Pass</button><button class="btn btn-secondary btn-sm" onclick="doOverride(${r.id},'FAIL')">Confirm Fail</button>`
+            : r.override!==null ? `<button class="btn btn-secondary btn-sm" onclick="undoOverride(${r.id})">Undo</button>`
+            : `<button class="btn btn-secondary btn-sm" onclick="doOverride(${r.id},'FAIL')">Override → Fail</button>`}
+        </div>
+        <div id="ovf-${r.id}" class="override-form">
+          <div class="text-sm fw-bold" style="margin-bottom:4px">Reason for override *</div>
+          <textarea id="ovr-${r.id}" placeholder="State reason…">${r.overrideReason||''}</textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn btn-primary btn-sm" onclick="saveOverride(${r.id})">Save</button>
+            <button class="btn btn-secondary btn-sm" onclick="cancelOverride(${r.id})">Cancel</button>
+          </div>
+        </div>
+      </td></tr>`;
+  }).join('');
+}
+function doOverride(id,d){ screeningData.find(r=>r.id===id)._pending=d; document.getElementById('ovf-'+id).classList.add('open'); }
+function cancelOverride(id){ document.getElementById('ovf-'+id).classList.remove('open'); }
+function saveOverride(id){ const r=screeningData.find(x=>x.id===id); r.override=r._pending; r.overrideReason=document.getElementById('ovr-'+id).value; showAlert(`Override saved: ${r.name} → ${r.override}`); renderScreening(); }
+function undoOverride(id){ const r=screeningData.find(x=>x.id===id); r.override=null; r.overrideReason=''; showAlert(`Override removed for ${r.name}`); renderScreening(); }
+
+// ════════════════════════════════════════════
+// PROJECT MATCHING
+// ════════════════════════════════════════════
+const matchData = {
+  chua:   { name:'Chua Jun Xian',  category:'JC', course:'H2 Physics, H2 Computing', interests:'Cybersecurity, AI/ML',
+    matches:[
+      {rank:1,title:'AI-Powered Threat Detection',  mentor:'Dr Lim Jun Wei',  area:'Cybersecurity · AI/ML',score:92,tag:'top'},
+      {rank:2,title:'Network Resilience Testing',   mentor:'Mr Tan Yong Jie', area:'Cybersecurity',        score:78,tag:'mid'},
+      {rank:3,title:'NLP for Defence Documents',    mentor:'Dr Priya Sharma', area:'AI/ML',                score:65,tag:'low'},
+    ]},
+  lim:    { name:'Lim Mei Ling',   category:'Post-JC', course:'A-Level Graduate', interests:'UI/UX',
+    matches:[
+      {rank:1,title:'UIUX Redesign of DSTA Field Portal',mentor:'Mdm Sarah Ng',  area:'UI/UX',score:88,tag:'top'},
+      {rank:2,title:'Smart Infrastructure Monitoring',   mentor:'Mr Chen Bao Tian',area:'Land Systems',score:51,tag:'low'},
+    ]},
+  reuben: { name:'Reuben Tan', category:'JC', course:'H2 Physics, H1 Computing', interests:'Land Systems, Advanced Systems',
+    matches:[] },
+};
+function openMatchDetail(key) {
+  const d = matchData[key]; if(!d) return;
+  document.getElementById('match-detail').classList.remove('hidden');
+  document.getElementById('match-detail-name').textContent = 'Matches for ' + d.name;
+  document.getElementById('md-category').textContent = d.category;
+  document.getElementById('md-course').textContent = d.course;
+  document.getElementById('md-interests').textContent = d.interests;
+  const c = document.getElementById('match-cards-container');
+  if (!d.matches.length) {
+    c.innerHTML = `<div class="no-match-box"><h3>⚠ No Suitable Project Found</h3><p>No projects match this applicant's interests or study area.<br>Please manually assign using the dropdown below.</p></div>`;
+  } else {
+    c.innerHTML = d.matches.map(m => `
+      <div class="match-card ${m.tag}">
+        <div class="match-header">
+          <div><div class="text-sm text-muted">Match #${m.rank}</div><div class="match-title">${m.title}</div></div>
+          <div style="text-align:center"><div class="match-score ${m.score>=80?'high':'med'}">${m.score}%</div><div class="text-sm text-muted">match</div></div>
+        </div>
+        <div class="match-meta"><span>👤 ${m.mentor}</span><span>🏷 ${m.area}</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar" style="width:${m.score}%;background:${m.score>=80?'var(--green)':m.score>=60?'var(--amber)':'var(--grey)'}"></div></div>
+      </div>`).join('');
+  }
+  document.getElementById('match-detail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeMatchDetail(){ document.getElementById('match-detail').classList.add('hidden'); }
+function confirmMatch(){ const a=document.getElementById('manual-assign').value; showAlert(a?`Assigned: "${a}"`:'Top match confirmed.'); closeMatchDetail(); }
+
+// ════════════════════════════════════════════
+// WIZARD
+// ════════════════════════════════════════════
+let wizardStep=1;
+function wizardNext(f){ setWizardStep(f+1); }
+function wizardPrev(f){ setWizardStep(f-1); }
+function setWizardStep(s){
+  for(let i=1;i<=4;i++){
+    document.getElementById('wstep'+i).classList.toggle('hidden',i!==s);
+    const sn=document.getElementById('sn'+i); const sl=document.getElementById('sl'+i); const ln=document.getElementById('line'+i);
+    if(sn) sn.className='step-num'+(i<s?' done':i===s?' active':'');
+    if(sl) sl.className='step-label'+(i<s?' done':i===s?' active':'');
+    if(ln) ln.className='step-line'+(i<s?' done':'');
+  }
+  wizardStep=s;
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const el=document.getElementById('page-'+page); if(el) el.classList.add('active');
+  const bc={
+    'dashboard':'Dashboard','projects':'Project Repository','project-request':'Project Repository › Request FY2026',
+    'campaigns':'Campaigns','campaign-create':'Campaigns › Create Campaign','campaign-detail':'Campaigns › JC Internship (June 2025)',
+    'applicants':'Applicants','applicant-detail':'Applicants › Chua Jun Xian',
+    'forms':'Forms › Application Bank','form-builder':'Forms › Form Builder',
+    'screening':'Screening Review','matching':'Project Matching Review',
+  };
+  document.getElementById('breadcrumb').textContent = bc[page]||page;
+  // sidebar indices: 0=dashboard,1=projects,2=campaigns,3=applicants,4=forms,5=screening,6=matching
+  const sbMap={'dashboard':0,'projects':1,'project-request':1,'campaigns':2,'campaign-create':2,'campaign-detail':2,
+               'applicants':3,'applicant-detail':3,'forms':4,'form-builder':4,'screening':5,'matching':6};
+  const items=document.querySelectorAll('.sb-item');
+  if(sbMap[page]!==undefined) items[sbMap[page]]?.classList.add('active');
+  if(page==='campaigns')    renderCampaigns();
+  if(page==='applicants')   renderApplicants();
+  if(page==='screening')    renderScreening();
+  if(page==='forms')        renderFormBank();
+  if(page==='form-builder') initBuilder();
+}
+
+// ════════════════════════════════════════════
+// FORMS — APPLICATION BANK DATA
+// ════════════════════════════════════════════
+const formBank = [
+  {
+    id:'f1', name:'Standard Internship Application (JC)', desc:'For JC campaigns. Includes academic, interest, document fields.',
+    usedIn:['JC Internship (June 2025)','JC Internship (June 2024)','JC Internship (December 2024)'],
+    lastEdited:'12 Jan 2025',
+    fields:[
+      {type:'text',    label:'First Name',                    required:true},
+      {type:'text',    label:'Last Name',                     required:true},
+      {type:'text',    label:'NRIC',                          required:true},
+      {type:'text',    label:'Email Address',                 required:true},
+      {type:'text',    label:'Mobile Number',                 required:true},
+      {type:'dropdown',label:'Employment Status',             required:true, options:['Student','Junior College Year 1','Junior College Year 2']},
+      {type:'date',    label:'Date of Birth',                 required:true},
+      {type:'text',    label:'Nationality',                   required:true},
+      {type:'text',    label:'Country of Birth',              required:true},
+      {type:'dropdown',label:'Internship Category',           required:true, options:['Junior College (JC)','Post-JC']},
+      {type:'date',    label:'Preferred Internship Start Date',required:true},
+      {type:'date',    label:'Preferred Internship End Date',  required:true},
+      {type:'radio',   label:'Are you a bonded scholarship recipient?', required:true, options:['Yes','No']},
+      {type:'checkbox',label:'Area of Interest (select up to 3)', required:true, options:['Cybersecurity','AI / Machine Learning','UI/UX','Land Systems','Air Systems','Advanced Systems','Building & Infrastructure']},
+      {type:'text',    label:'Course / Subject Combination',  required:true},
+      {type:'dropdown',label:'Current Year of Study',         required:true, options:['JC1','JC2']},
+      {type:'file',    label:'Transcript (PDF only)',          required:true},
+      {type:'file',    label:'Resume / CV (PDF only)',         required:true},
+      {type:'checkbox',label:'Declaration & Consent', required:true, options:['I have read and understood all clauses. By submitting this application, I consent to DSTA collecting and using my personal data to assess my suitability for internship opportunities and to disclose my data to relevant parties for such purposes.']},
+    ]
+  },
+  {
+    id:'f2', name:'Standard Internship Application (UG / Poly)', desc:'For Undergraduate and Polytechnic campaigns. Includes GPA field.',
+    usedIn:['Poly & University Internship 2025','Poly & University Internship 2024'],
+    lastEdited:'10 Jan 2025',
+    fields:[
+      {type:'text',    label:'First Name',                    required:true},
+      {type:'text',    label:'Last Name',                     required:true},
+      {type:'text',    label:'NRIC',                          required:true},
+      {type:'text',    label:'Email Address',                 required:true},
+      {type:'text',    label:'Mobile Number',                 required:true},
+      {type:'dropdown',label:'Employment Status',             required:true, options:['Student (Undergraduate)','Student (Polytechnic)','Fresh Graduate']},
+      {type:'date',    label:'Date of Birth',                 required:true},
+      {type:'text',    label:'Nationality',                   required:true},
+      {type:'dropdown',label:'Internship Category',           required:true, options:['Undergraduate (UG)','Polytechnic']},
+      {type:'date',    label:'Preferred Internship Start Date',required:true},
+      {type:'date',    label:'Preferred Internship End Date',  required:true},
+      {type:'radio',   label:'Are you a bonded scholarship recipient?', required:true, options:['Yes','No']},
+      {type:'checkbox',label:'Area of Interest (select up to 3)', required:true, options:['Cybersecurity','AI / Machine Learning','UI/UX','Land Systems','Air Systems','Advanced Systems','Building & Infrastructure']},
+      {type:'text',    label:'Course of Study',               required:true},
+      {type:'dropdown',label:'Current Year of Study',         required:true, options:['Year 1','Year 2','Year 3','Year 4','Year 5']},
+      {type:'number',  label:'Cumulative GPA',                required:true},
+      {type:'file',    label:'Transcript (PDF only)',          required:true},
+      {type:'file',    label:'Resume / CV (PDF only)',         required:true},
+      {type:'checkbox',label:'Declaration & Consent', required:true, options:['I have read and understood all clauses. By submitting this application, I consent to DSTA collecting and using my personal data to assess my suitability for internship opportunities.']},
+    ]
+  },
+  {
+    id:'f3', name:'YDSP Application Form', desc:'For YDSP campaigns. Shorter form for secondary school students.',
+    usedIn:['YDSP Summer 2025','YDSP Summer 2024'],
+    lastEdited:'5 Jan 2025',
+    fields:[
+      {type:'text',    label:'First Name',                    required:true},
+      {type:'text',    label:'Last Name',                     required:true},
+      {type:'text',    label:'NRIC',                          required:true},
+      {type:'text',    label:'Email Address',                 required:true},
+      {type:'text',    label:'Mobile Number',                 required:true},
+      {type:'text',    label:'School Name',                   required:true},
+      {type:'dropdown',label:'Current Year / Level',          required:true, options:['Secondary 3','Secondary 4','Junior College 1']},
+      {type:'date',    label:'Date of Birth',                 required:true},
+      {type:'text',    label:'Nationality',                   required:true},
+      {type:'checkbox',label:'Area of Interest (select up to 3)', required:true, options:['Cybersecurity','AI / Machine Learning','UI/UX','Land Systems','Air Systems','Advanced Systems','Building & Infrastructure']},
+      {type:'date',    label:'Preferred Internship Start Date',required:true},
+      {type:'date',    label:'Preferred Internship End Date',  required:true},
+      {type:'textarea',label:'Why are you interested in YDSP?',required:true},
+      {type:'file',    label:'School Report / Results (PDF)',  required:true},
+      {type:'checkbox',label:'Declaration & Consent', required:true, options:['I consent to DSTA collecting and using my personal data for YDSP purposes.']},
+    ]
+  },
+];
+
+// ════════════════════════════════════════════
+// FORM BANK — RENDER
+// ════════════════════════════════════════════
+function renderFormBank() {
+  const grid = document.getElementById('form-bank-grid');
+  if (!grid) return;
+  grid.innerHTML = formBank.map(f => `
+    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:15px;font-weight:700">${f.name}</div>
+        <span class="badge badge-green">${f.fields.length} fields</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">${f.desc}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">📅 Last edited: ${f.lastEdited}</div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:4px">USED IN</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">${f.usedIn.map(c=>`<span class="badge badge-blue" style="font-size:10px">${c}</span>`).join('')}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="previewFormById('${f.id}')">👁 Preview</button>
+        <button class="btn btn-secondary btn-sm" onclick="editFormById('${f.id}')">✏️ Edit</button>
+      </div>
+    </div>`).join('');
+
+  // Also populate Step 3 dropdown
+  populateFormSelect();
+}
+
+function populateFormSelect() {
+  const sel = document.getElementById('step3-form-select');
+  if (!sel) return;
+  // Keep first placeholder option, replace the rest
+  while (sel.options.length > 1) sel.remove(1);
+  formBank.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    opt.textContent = f.name;
+    sel.appendChild(opt);
+  });
+}
+
+// ════════════════════════════════════════════
+// STEP 3 — FORM SELECT + PREVIEW
+// ════════════════════════════════════════════
+function onFormSelectChange(id) {
+  const btn = document.getElementById('step3-preview-btn');
+  const panel = document.getElementById('step3-preview-panel');
+  if (!id) { btn.style.display='none'; panel.style.display='none'; return; }
+  btn.style.display = 'inline-flex';
+  panel.style.display = 'none'; // hide until preview clicked
+}
+
+function showFormPreview() {
+  const id = document.getElementById('step3-form-select').value;
+  const form = formBank.find(f => f.id === id);
+  if (!form) return;
+  document.getElementById('step3-preview-title').textContent = '📄 ' + form.name;
+  document.getElementById('step3-preview-body').innerHTML = renderFormPreviewHTML(form);
+  document.getElementById('step3-preview-panel').style.display = 'block';
+}
+
+function hideFormPreview() {
+  document.getElementById('step3-preview-panel').style.display = 'none';
+}
+
+function previewFormById(id) {
+  const form = formBank.find(f => f.id === id);
+  if (!form) return;
+  // Show a modal-style overlay
+  let overlay = document.getElementById('form-preview-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'form-preview-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px';
+    overlay.onclick = function(e){ if(e.target===overlay) overlay.remove(); };
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = `
+    <div style="background:#fff;border-radius:10px;width:100%;max-width:640px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--navy);border-radius:10px 10px 0 0">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:#fff">📄 ${form.name}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">${form.fields.length} fields · Preview only</div>
+        </div>
+        <button onclick="document.getElementById('form-preview-overlay').remove()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px">✕ Close</button>
+      </div>
+      <div style="padding:24px;overflow-y:auto;flex:1">${renderFormPreviewHTML(form)}</div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function renderFormPreviewHTML(form) {
+  const typeIcon = {text:'✏️',textarea:'📝',dropdown:'🔽',checkbox:'☑️',radio:'⚪',date:'📅',file:'📎',number:'🔢'};
+  return form.fields.map((f,i) => {
+    let fieldHtml = '';
+    switch(f.type) {
+      case 'text':     fieldHtml = `<input type="text" disabled placeholder="Type here…" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fafafa">`; break;
+      case 'textarea': fieldHtml = `<textarea disabled rows="3" placeholder="Type here…" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fafafa;resize:none"></textarea>`; break;
+      case 'number':   fieldHtml = `<input type="number" disabled placeholder="0.00" style="width:120px;padding:8px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fafafa">`; break;
+      case 'date':     fieldHtml = `<input type="date" disabled style="padding:8px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fafafa">`; break;
+      case 'file':     fieldHtml = `<div style="border:1px dashed var(--border);border-radius:5px;padding:10px 14px;font-size:12px;color:var(--text-muted);background:#fafafa">📎 Choose file (PDF only)</div>`; break;
+      case 'dropdown': fieldHtml = `<select disabled style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fafafa"><option>— Select —</option>${(f.options||[]).map(o=>`<option>${o}</option>`).join('')}</select>`; break;
+      case 'radio':    fieldHtml = (f.options||[]).map(o=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px"><input type="radio" disabled> ${o}</label>`).join(''); break;
+      case 'checkbox': fieldHtml = (f.options||[]).map(o=>`<label style="display:flex;align-items:start;gap:8px;font-size:13px;margin-bottom:6px;line-height:1.4"><input type="checkbox" disabled style="margin-top:2px;flex-shrink:0"> ${o}</label>`).join(''); break;
+      default:         fieldHtml = `<input type="text" disabled style="width:100%;padding:8px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fafafa">`;
+    }
+    return `<div style="margin-bottom:18px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px">${typeIcon[f.type]||''} ${f.label}${f.required?` <span style="color:var(--red)">*</span>`:''}</div>
+      ${fieldHtml}
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// FORM BUILDER
+// ════════════════════════════════════════════
+let builderFields = [];
+let editingFormId = null;
+
+function initBuilder() {
+  if (!editingFormId) {
+    builderFields = [];
+    document.getElementById('builder-form-name').value = '';
+    document.getElementById('builder-form-desc').value = '';
+    document.getElementById('builder-title').textContent = 'New Form';
+  }
+  renderBuilderFields();
+  renderBuilderPreview();
+}
+
+function editFormById(id) {
+  const form = formBank.find(f => f.id === id);
+  if (!form) return;
+  editingFormId = id;
+  builderFields = form.fields.map(f => ({...f, options: f.options ? [...f.options] : []}));
+  document.getElementById('builder-form-name').value = form.name;
+  document.getElementById('builder-form-desc').value = form.desc;
+  document.getElementById('builder-title').textContent = 'Edit: ' + form.name;
+  nav('form-builder');
+}
+
+function addBuilderField() {
+  const type = document.getElementById('add-field-type').value;
+  const defaults = { text:'New Text Field', textarea:'Long Text Field', dropdown:'Dropdown Field',
+    checkbox:'Checkbox Group', radio:'Yes / No Question', date:'Date Field', file:'File Upload', number:'Number Field' };
+  const opts = (type==='dropdown'||type==='checkbox'||type==='radio') ? ['Option 1','Option 2'] : [];
+  builderFields.push({ type, label: defaults[type]||'New Field', required: false, options: opts });
+  renderBuilderFields();
+  renderBuilderPreview();
+}
+
+function removeBuilderField(idx) {
+  builderFields.splice(idx, 1);
+  renderBuilderFields();
+  renderBuilderPreview();
+}
+
+function moveBuilderField(idx, dir) {
+  const to = idx + dir;
+  if (to < 0 || to >= builderFields.length) return;
+  [builderFields[idx], builderFields[to]] = [builderFields[to], builderFields[idx]];
+  renderBuilderFields();
+  renderBuilderPreview();
+}
+
+function updateFieldLabel(idx, val) { builderFields[idx].label = val; renderBuilderPreview(); }
+function updateFieldRequired(idx, val) { builderFields[idx].required = val; renderBuilderPreview(); }
+function updateFieldOptions(idx, val) {
+  builderFields[idx].options = val.split('\n').map(s=>s.trim()).filter(Boolean);
+  renderBuilderPreview();
+}
+
+function renderBuilderFields() {
+  const list = document.getElementById('builder-fields-list');
+  const count = document.getElementById('builder-field-count');
+  if (count) count.textContent = `(${builderFields.length} field${builderFields.length!==1?'s':''})`;
+  if (!builderFields.length) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px;border:2px dashed var(--border);border-radius:var(--radius)">No fields yet. Use the dropdown above to add fields.</div>`;
+    return;
+  }
+  const typeLabel = {text:'Text',textarea:'Long Text',dropdown:'Dropdown',checkbox:'Checkboxes',radio:'Yes/No',date:'Date',file:'File Upload',number:'Number'};
+  const typeColor = {text:'badge-grey',textarea:'badge-grey',dropdown:'badge-blue',checkbox:'badge-navy',radio:'badge-navy',date:'badge-grey',file:'badge-amber',number:'badge-grey'};
+  list.innerHTML = builderFields.map((f,i) => {
+    const hasOpts = ['dropdown','checkbox','radio'].includes(f.type);
+    return `<div style="background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span class="badge ${typeColor[f.type]||'badge-grey'}" style="font-size:10px">${typeLabel[f.type]||f.type}</span>
+        <input type="text" value="${f.label}" oninput="updateFieldLabel(${i},this.value)" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-weight:600">
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap"><input type="checkbox" ${f.required?'checked':''} onchange="updateFieldRequired(${i},this.checked)"> Required</label>
+        <button onclick="moveBuilderField(${i},-1)" ${i===0?'disabled':''} style="padding:3px 6px;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:#fff;font-size:12px" title="Move up">↑</button>
+        <button onclick="moveBuilderField(${i},1)" ${i===builderFields.length-1?'disabled':''} style="padding:3px 6px;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:#fff;font-size:12px" title="Move down">↓</button>
+        <button onclick="removeBuilderField(${i})" style="padding:3px 8px;border:1px solid var(--red-bg);border-radius:4px;cursor:pointer;background:var(--red-bg);color:var(--red);font-size:12px">✕</button>
+      </div>
+      ${hasOpts ? `<div style="margin-top:4px"><label style="font-size:11px;font-weight:600;color:var(--text-muted)">OPTIONS (one per line)</label>
+        <textarea rows="3" oninput="updateFieldOptions(${i},this.value)" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;resize:vertical;margin-top:3px;font-family:inherit">${(f.options||[]).join('\n')}</textarea></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderBuilderPreview() {
+  const body = document.getElementById('builder-preview-body');
+  if (!body) return;
+  const name = document.getElementById('builder-form-name')?.value || 'Untitled Form';
+  if (!builderFields.length) {
+    body.innerHTML = `<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0">Preview will update as you add fields.</p>`;
+    return;
+  }
+  const fakeForm = { name, fields: builderFields };
+  body.innerHTML = `<div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+    <div style="font-size:16px;font-weight:700">${name}</div>
+  </div>` + renderFormPreviewHTML(fakeForm);
+}
+
+function toggleBuilderPreview() {
+  const panel = document.getElementById('builder-preview-panel');
+  if (panel) panel.style.display = panel.style.display === 'none' ? '' : 'none';
+}
+
+function saveFormToBank() {
+  const name = document.getElementById('builder-form-name').value.trim();
+  const desc = document.getElementById('builder-form-desc').value.trim();
+  if (!name) { showAlert('Please enter a form name before saving.'); return; }
+  if (!builderFields.length) { showAlert('Please add at least one field before saving.'); return; }
+  if (editingFormId) {
+    const idx = formBank.findIndex(f => f.id === editingFormId);
+    if (idx > -1) {
+      formBank[idx].name = name;
+      formBank[idx].desc = desc || formBank[idx].desc;
+      formBank[idx].fields = [...builderFields];
+      formBank[idx].lastEdited = new Date().toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'});
+    }
+    showAlert(`Form "${name}" updated in Application Bank.`);
+  } else {
+    formBank.push({ id:'f'+(formBank.length+1), name, desc: desc||'Custom form', usedIn:[], lastEdited: new Date().toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}), fields:[...builderFields] });
+    showAlert(`Form "${name}" saved to Application Bank.`);
+  }
+  editingFormId = null;
+  populateFormSelect();
+  nav('forms');
+}
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+function showAlert(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',3500); }
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+populateCampaignDropdown();
+renderCampaigns();
+renderApplicants();
+renderScreening();
+renderFormBank();
+populateFormSelect();
+</script>
+</body>
+</html>
